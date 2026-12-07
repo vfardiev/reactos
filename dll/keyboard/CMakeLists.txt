@@ -3,6 +3,7 @@ list(APPEND _keyboard_layouts
     kbd101
     kbd101a
     kbd101b
+    kbd101c
     kbd103
     kbd106
     kbd106n
@@ -12,30 +13,38 @@ list(APPEND _keyboard_layouts
     kbdal
     kbdarme
     kbdarmw
+    kbdax2
     kbdaze
     kbdazel
     kbdbe
+    kbdbene
     kbdbga
     kbdbgt
+    kbdbhc
     kbdblr
     kbdbr
     kbdbu
     kbdbur
+    kbdca
     kbdcan
     kbdcmk
     kbdcr
     kbdcz
     kbdcz1
+    kbdcz2
     kbdda
     kbddv
     kbdeo
+    kbdes
     kbdest
     kbdfa
     kbdfar
     kbdfc
     kbdfi
+    kbdfi1
     kbdfo
     kbdfr
+    kbdgae
     kbdgeo
     kbdgerg
     kbdgkl
@@ -46,12 +55,16 @@ list(APPEND _keyboard_layouts
     kbdgrist
     kbdhe
     kbdhe220
+    kbdhe319
     kbdheb
     kbdhela2
     kbdhela3
+    kbdhept
     kbdhu
+    kbdibm02
     kbdic
     kbdinasa
+    kbdinbe2
     kbdinben
     kbdindev
     kbdinguj
@@ -59,22 +72,31 @@ list(APPEND _keyboard_layouts
     kbdir
     kbdit
     kbdit142
+    kbdiulat
     kbdjpn
     kbdkaz
     kbdkor
     kbdkyr
     kbdla
+    kbdlk41a
+    kbdlk41j
     kbdlt
     kbdlt1
     kbdlv
+    kbdlv1
     kbdmac
     kbdmaori
+    kbdmlt47
+    kbdmlt48
     kbdne
     kbdnec
     kbdnec95
     kbdnecat
     kbdnecnt
+    kbdnepr
     kbdno
+    kbdno1
+    kbdpash
     kbdpl
     kbdpl1
     kbdpo
@@ -86,6 +108,7 @@ list(APPEND _keyboard_layouts
     kbdsg
     kbdsl
     kbdsl1
+    kbdsmsfi
     kbdsmsno
     kbdsp
     kbdsw
@@ -97,6 +120,7 @@ list(APPEND _keyboard_layouts
     kbdtuf
     kbdtuq
     kbduk
+    kbdukx
     kbdur
     kbdurs
     kbdus
@@ -117,6 +141,12 @@ foreach(_keyboard_layout ${_keyboard_layouts})
         ${_keyboard_layout}/${_keyboard_layout}.rc
         ${CMAKE_CURRENT_BINARY_DIR}/${_keyboard_layout}.def)
 
+    if(_keyboard_layout STREQUAL "kbdjpn" OR _keyboard_layout STREQUAL "kbdkor")
+        # kbdjpn and kbdkor are special keyboard layouts
+        target_sources(${_keyboard_layout} PRIVATE jpnkor.c)
+        add_importlibs(${_keyboard_layout} ntdll)
+    endif()
+
     set_entrypoint(${_keyboard_layout} 0)
     if(ARCH STREQUAL "arm64")
         # ARM64 images must be based above 4GB
@@ -131,7 +161,7 @@ foreach(_keyboard_layout ${_keyboard_layouts})
         target_link_options(${_keyboard_layout} PRIVATE "/ignore:4254;/SECTION:.data,ER;/MERGE:.text=.data;/MERGE:.rdata=.data;/MERGE:.bss=.data;/MERGE:.edata=.data")
     else()
         # Use a custom linker script
-        target_link_options(${_keyboard_layout} PRIVATE "-Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/kbdlayout.lds")
+        add_linker_script(${_keyboard_layout} kbdlayout.lds)
     endif()
 
     # dynamic analysis switches
@@ -146,3 +176,6 @@ foreach(_keyboard_layout ${_keyboard_layouts})
     add_dependencies(${_keyboard_layout} xdk)
     add_cd_file(TARGET ${_keyboard_layout} DESTINATION reactos/system32 FOR all)
 endforeach()
+
+target_compile_definitions(kbdjpn PRIVATE KBD_JAPANESE)
+target_compile_definitions(kbdkor PRIVATE KBD_KOREAN)
