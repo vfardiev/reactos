@@ -25,7 +25,6 @@
 #include <shlobj.h>
 #include <shlwapi.h>
 
-HINSTANCE hApplet = NULL;
 SP_CLASSIMAGELIST_DATA ImageListData;
 HANDLE hThread;
 HDEVINFO hDevInfoTypes;
