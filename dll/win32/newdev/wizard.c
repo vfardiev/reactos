@@ -1062,7 +1062,7 @@ InitDevicesPage(HWND hwndDlg)
     (VOID) ListView_InsertColumn(hList, 0, &Column);
 
     ZeroMemory(&Item, sizeof(LV_ITEM));
-	
+	hProcessHeap = GetProcessHeap();
 	hDevInfo = SetupDiGetClassDevsEx(NULL, NULL, NULL, DIGCF_ALLCLASSES | DIGCF_PRESENT, NULL, NULL, 0);
 
     if (hDevInfo == INVALID_HANDLE_VALUE) return;
