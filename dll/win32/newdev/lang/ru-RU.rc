@@ -66,6 +66,7 @@ BEGIN
     LTEXT "Выберите изготовителя устройства, его модель и нажмите кнопку ""Далее"". Если имеется установочный диск с драйвером, нажмите кнопку ""Установить с диска"".", IDC_STATIC, 37, 0, 276, 18
     CONTROL "&Только совместимые устройства", IDC_CHECK_COMPAT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 5, 31, 180, 8
     CONTROL "", IDC_DEVICESLIST, "SysListView32", WS_BORDER | WS_GROUP | WS_TABSTOP | LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHAREIMAGELISTS, 5, 42, 307, 82
+	CONTROL "", IDC_MANUFACTURERSLIST, "SysListView32", WS_BORDER | WS_GROUP | WS_TABSTOP | LVS_REPORT | LVS_NOSORTHEADER | LVS_SINGLESEL | LVS_SHAREIMAGELISTS, 5, 42, 307, 82
 	PUSHBUTTON "&Установить с диска...", IDC_FROMDISK, 232, 129, 80, 14
 END
 

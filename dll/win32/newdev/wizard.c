@@ -1147,7 +1147,7 @@ InitDevicesPage(HWND hwndDlg)
 static VOID
 InitManufacturersPage(HWND hwndDlg)
 {
-	HWND hList = GetDlgItem(hwndDlg, IDC_DEVICESLIST);
+	HWND hList = GetDlgItem(hwndDlg, IDC_MANUFACTURERSLIST);
 	WCHAR szBuffer[MAX_STR_SIZE]; 
 	LV_COLUMN Column;
     LV_ITEM Item;
