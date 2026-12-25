@@ -29,6 +29,8 @@ SP_CLASSIMAGELIST_DATA ImageListData;
 HANDLE hThread;
 HANDLE hProcessHeap;
 HDEVINFO hDevInfoTypes;
+GUID DeviceClassGuid = {0};
+BOOL FilterByClass = FALSE;
 
 static VOID
 CenterWindow(
@@ -622,6 +624,7 @@ CHSourceDlgProc(
     IN LPARAM lParam)
 {
     PDEVINSTDATA DevInstData;
+	WCHAR szGuidstr[64] = {0};
 
     /* Retrieve pointer to the global setup data */
     DevInstData = (PDEVINSTDATA)GetWindowLongPtr(hwndDlg, GWLP_USERDATA);
@@ -771,6 +774,11 @@ CHSourceDlgProc(
 						/* Handle last radiobutton choose to choose driver manually.
 						   Need to determine flag of installed driver. If no driver show hardware type list,
 						   if driver is installed show driver list by type of current hardware. */
+						DeviceClassGuid = DevInstData->devInfoData.ClassGuid; /* Load device Guid*/
+	                    FilterByClass = TRUE;
+						StringFromGUID2(&DevInstData->devInfoData.ClassGuid, szGuidstr, _countof(szGuidstr));
+						MessageBoxW(hwndDlg, szGuidstr, L"Device ClassGuid", MB_OK);  /* Output Guid equal 0 or not */ 
+						   
                         SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, IDD_HWDRIVERSPAGE);
                     }
                     return TRUE;
@@ -1047,6 +1055,8 @@ InitDevicesPage(HWND hwndDlg)
     ULONG ulStatus, ulProblemNumber;
     /*GUID ClassGuid;*/
     DWORD Index;
+	LPGUID flClassGuid = FilterByClass ? &DeviceClassGuid : NULL;
+	DWORD dwFlags = FilterByClass ? DIGCF_PRESENT : (DIGCF_PRESENT | DIGCF_ALLCLASSES);
 	
 	if (!hList) return;
 
@@ -1062,8 +1072,8 @@ InitDevicesPage(HWND hwndDlg)
     (VOID) ListView_InsertColumn(hList, 0, &Column);
 
     ZeroMemory(&Item, sizeof(LV_ITEM));
-	hProcessHeap = GetProcessHeap();
-	hDevInfo = SetupDiGetClassDevsEx(NULL, NULL, NULL, DIGCF_ALLCLASSES | DIGCF_PRESENT, NULL, NULL, 0);
+	
+	hDevInfo = SetupDiGetClassDevsEx(flClassGuid, NULL, NULL, dwFlags, NULL, NULL, NULL);
 
     if (hDevInfo == INVALID_HANDLE_VALUE) return;
 
@@ -1190,6 +1200,7 @@ HWDriversDlgProc(
 	{
 	case WM_INITDIALOG:
 	    {
+			hProcessHeap = GetProcessHeap();
 			SendDlgItemMessage(hwndDlg, IDC_CHECK_COMPAT, BM_SETCHECK, (WPARAM)TRUE, (LPARAM)0);
             if (SendDlgItemMessage(hwndDlg, IDC_CHECK_COMPAT, BM_GETCHECK, (WPARAM)0, (LPARAM)0) == BST_CHECKED)
             {
